@@ -57,8 +57,15 @@ def create_ios_options():
 
 
 @pytest.fixture(scope="function", autouse=True)
-def mobile_management():
-    if settings.platform_name.lower() == "ios":
+def mobile_management(request):
+    platform_marker = request.node.get_closest_marker("platform")
+
+    if platform_marker:
+        platform_name = platform_marker.args[0]
+    else:
+        platform_name = settings.platform_name
+
+    if platform_name.lower() == "ios":
         options = create_ios_options()
     else:
         options = create_android_options()
